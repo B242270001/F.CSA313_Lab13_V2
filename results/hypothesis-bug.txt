@@ -1,0 +1,90 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0
+rootdir: C:\Users\Lenovo\Documents (Local)\Software Engineering\Subjects\F.CSA313 Программ хангамжийн чанарын баталгаа ба туршилт\Laboratory\lab13\lab13-autogen
+configfile: pyproject.toml
+plugins: hypothesis-6.170.36, platformdirs-4.14.10, cov-7.1.0
+collected 17 items
+
+tests_hypothesis\test_properties.py ..........F....F.                    [100%]
+
+================================== FAILURES ===================================
+_________________ test_total_score_field_error_contract[lab] __________________
+
+field = 'lab'
+
+    @pytest.mark.parametrize("field", list(SPEC))
+>   @given(base=valid_total_kwargs,
+                   ^^^^^^^^
+           side=st.sampled_from(["low", "high"]),
+           offset=st.integers(min_value=1, max_value=20))
+
+tests_hypothesis\test_properties.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+field = 'lab', base = {'att': 0, 'exam': 0, 'lab': 0, 'quiz1': 0, ...}
+side = 'high', offset = 1
+
+    @pytest.mark.parametrize("field", list(SPEC))
+    @given(base=valid_total_kwargs,
+           side=st.sampled_from(["low", "high"]),
+           offset=st.integers(min_value=1, max_value=20))
+    def test_total_score_field_error_contract(field, base, side, offset):
+        lo, hi = SPEC[field]
+        kwargs = dict(base)
+        kwargs[field] = lo - offset if side == "low" else hi + offset
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+E       Failing test case: test_total_score_field_error_contract(
+E           field='lab',
+E           base={'att': 0,
+E               'lab': 0,
+E               'quiz1': 0,
+E               'quiz2': 0,
+E               'exam': 0},  # or any other generated value
+E           side='high',
+E           offset=1,
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               C:\Users\Lenovo\Documents (Local)\Software Engineering\Subjects\F.CSA313 Программ хангамжийн чанарын баталгаа ба туршилт\Laboratory\lab13\lab13-autogen\calc.py:64
+
+tests_hypothesis\test_properties.py:120: Failed
+_____________________ test_total_score_never_exceeds_100 ______________________
+
+    @given(att=st.integers(-5, 25), lab=st.integers(-5, 55), quiz1=st.integers(-5, 25),
+>          quiz2=st.integers(-5, 25), exam=st.integers(-5, 45))
+                   ^^^
+
+tests_hypothesis\test_properties.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+att = 1, lab = 50, quiz1 = 10, quiz2 = 10, exam = 30
+
+    @given(att=st.integers(-5, 25), lab=st.integers(-5, 55), quiz1=st.integers(-5, 25),
+           quiz2=st.integers(-5, 25), exam=st.integers(-5, 45))
+    @settings(max_examples=500)
+    def test_total_score_never_exceeds_100(att, lab, quiz1, quiz2, exam):
+        try:
+            total = calc.total_score(att, lab, quiz1, quiz2, exam)
+        except ValueError:
+            return
+        target(float(total))
+>       assert 0 <= total <= 100
+E       assert 101 <= 100
+E       Failing test case: test_total_score_never_exceeds_100(
+E           att=1,
+E           lab=50,
+E           quiz1=10,
+E           quiz2=10,
+E           exam=30,
+E       )
+E       Highest target score: 103  (label='')
+
+tests_hypothesis\test_properties.py:141: AssertionError
+================================= Hypothesis ==================================
+`git apply .hypothesis\patches\2026-12-11--b73ffe90.patch` to add failing test cases to your code.
+=========================== short test summary info ===========================
+FAILED tests_hypothesis/test_properties.py::test_total_score_field_error_contract[lab]
+FAILED tests_hypothesis/test_properties.py::test_total_score_never_exceeds_100
+======================== 2 failed, 15 passed in 6.81s =========================

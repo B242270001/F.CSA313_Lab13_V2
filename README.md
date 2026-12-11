@@ -94,3 +94,60 @@ def test_14():
 Гэхдээ тэр мужид утга өгсөн байсан ч Pynguin `assert total == 41` гэж *одоогийн буруу* үр дүнг
 баталгаажуулах байсан — түүнд "буруу" гэж хэлэх oracle байхгүй. Line 97% / Branch 97% гэдэг нь
 бараг бүх мөр, салаа *ажилласан* гэсэн үг, *зөв эсэхийг шалгасан* гэсэн үг биш.
+
+---
+
+## Хэсэг B: Hypothesis — шинж чанарт суурилсан тест
+
+Файл: [`tests_hypothesis/test_properties.py`](tests_hypothesis/test_properties.py) — **12 шинж чанар, 6 өөр төрөл**
+(+ `gpa([])`-ийн жишээнд суурилсан 1 тест):
+
+| # | Төрөл | Шинж чанар |
+|---|---|---|
+| 1, 6 | Гаралтын олонлог | `letter_grade ∈ {A,B,C,D,F}`, `scholarship ∈ {0,50,70,100}` |
+| 2, 7 | Монотон | `letter_grade`, `scholarship` (gpa, кредит өсөхөд буурахгүй) |
+| 3, 8, 9 | Алдааны гэрээ | `letter_grade` 0-100 гадуур; `scholarship` gpa 0-4 гадуур; `total_score` **талбар бүрд** |
+| 4, 11 | Муж / инвариант | `0 ≤ gpa ≤ 4`; `0 ≤ total_score ≤ 100` |
+| 5, 12 | Метаморф | `gpa(xs+xs) == gpa(xs)`, сэлгэхэд өөрчлөгдөхгүй; `total_score(att+1, …) == total + 1` |
+| 6, 10 | Загвар / oracle | `scholarship` == спецээс бичсэн загвар; хүчинтэй оролтод `total_score == нийлбэр` |
+
+**Өргөн мужаар үүсгэх:** #9 нь `@pytest.mark.parametrize("field", [att, lab, quiz1, quiz2, exam])` —
+тухайн НЭГ талбарыг специйн заагаас `1..20`-оор доош (`low`) эсвэл дээш (`high`) гаргаж, бусад
+талбарыг мужид нь (`st.fixed_dictionaries`) үүсгэнэ. #11 нь талбар бүрийг заагаас +15 хүртэл өргөн
+мужаас үүсгээд `target(total)`-оор хайлтыг их нийлбэр рүү чиглүүлнэ.
+
+### B1 — унасан гаралт ба хумисан сөрөг жишээ
+
+```bash
+pytest tests_hypothesis 2>&1 | tee results/hypothesis-bug.txt
+```
+
+Үр дүн: `2 failed, 15 passed` ([`results/hypothesis-bug.txt`](results/hypothesis-bug.txt))
+
+```
+FAILED tests_hypothesis/test_properties.py::test_total_score_field_error_contract[lab]
+E       Failed: DID NOT RAISE <class 'ValueError'>
+E       Failing test case: test_total_score_field_error_contract(
+E           field='lab',
+E           base={'att': 0, 'lab': 0, 'quiz1': 0, 'quiz2': 0, 'exam': 0},
+E           side='high',
+E           offset=1,
+E       )
+
+FAILED tests_hypothesis/test_properties.py::test_total_score_never_exceeds_100
+E       assert 101 <= 100
+E       Failing test case: test_total_score_never_exceeds_100(
+E           att=1, lab=50, quiz1=10, quiz2=10, exam=30,
+E       )
+E       Highest target score: 103
+```
+
+**Спецификацитай харьцуулсан тайлбар:**
+- Спец: *"лаб 0-40 … гадуур бол ValueError"*. Хумисан жишээ нь `lab = 40 + 1 = 41`, бусад бүх талбар 0 —
+  заагаас **яг нэгээр** илүү утга. `calc.py` нь `if lab < 0 or lab > 50:` гэж шалгадаг тул 41-50
+  мужийг хүчинтэй гэж хүлээн авч, `ValueError`-ийн оронд 41-ийг буцаана. Бусад 4 талбарын гэрээ
+  (доод, дээд тал) ногоон — алдаа зөвхөн `lab`-ийн дээд заагт.
+- Спец: *"Буцаах утга ҮРГЭЛЖ 0-100"*. Үүний үр дагавар: `lab` 41-50 үед бусад оноо дээд хязгаартаа
+  ойр байвал нийлбэр 100-аас хэтэрнэ (`1+50+10+10+30 = 101`, хамгийн ихдээ 110).
+- Hypothesis `field`, `side`, `offset`-ийг тус тусад нь хумисан нь алдааны **байрлал** (`lab`),
+  **чиглэл** (`high`) ба **хэмжээг** (`+1`) шууд харуулсан.
