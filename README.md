@@ -99,14 +99,14 @@ def test_14():
 
 ## Хэсэг B: Hypothesis — шинж чанарт суурилсан тест
 
-Файл: [`tests_hypothesis/test_properties.py`](tests_hypothesis/test_properties.py) — **12 шинж чанар, 6 өөр төрөл**
+Файл: [`tests_hypothesis/test_properties.py`](tests_hypothesis/test_properties.py) — **13 шинж чанар, 6 өөр төрөл**
 (+ `gpa([])`-ийн жишээнд суурилсан 1 тест):
 
 | # | Төрөл | Шинж чанар |
 |---|---|---|
 | 1, 6 | Гаралтын олонлог | `letter_grade ∈ {A,B,C,D,F}`, `scholarship ∈ {0,50,70,100}` |
 | 2, 7 | Монотон | `letter_grade`, `scholarship` (gpa, кредит өсөхөд буурахгүй) |
-| 3, 8, 9 | Алдааны гэрээ | `letter_grade` 0-100 гадуур; `scholarship` gpa 0-4 гадуур; `total_score` **талбар бүрд** |
+| 3, 8, 9a, 9b | Алдааны гэрээ | `letter_grade` 0-100 гадуур; `scholarship` gpa 0-4 гадуур; `total_score` **талбар бүрд** доод (9a) ба дээд (9b) талд |
 | 4, 11 | Муж / инвариант | `0 ≤ gpa ≤ 4`; `0 ≤ total_score ≤ 100` |
 | 5, 12 | Метаморф | `gpa(xs+xs) == gpa(xs)`, сэлгэхэд өөрчлөгдөхгүй; `total_score(att+1, …) == total + 1` |
 | 6, 10 | Загвар / oracle | `scholarship` == спецээс бичсэн загвар; хүчинтэй оролтод `total_score == нийлбэр` |
@@ -151,3 +151,45 @@ E       Highest target score: 103
   ойр байвал нийлбэр 100-аас хэтэрнэ (`1+50+10+10+30 = 101`, хамгийн ихдээ 110).
 - Hypothesis `field`, `side`, `offset`-ийг тус тусад нь хумисан нь алдааны **байрлал** (`lab`),
   **чиглэл** (`high`) ба **хэмжээг** (`+1`) шууд харуулсан.
+
+> B1-ийн үед #9 нь доод/дээд талыг `side` параметрээр нэг тестэд шалгадаг байсан
+> (`test_total_score_field_error_contract`, гаралт нь дээрх). B2-т доорх шалтгаанаар хоёр тест болгож салгав.
+
+### B2 — сөрөг жишээг `@example` + `xfail(strict=True)`-ээр тогтоох
+
+Олдсон жишээ зөвхөн `.hypothesis/` (gitignore-д) хавтсанд хадгалагддаг тул багшийн clone дээр
+санамсаргүй үүсгэлт түүнийг дахин олохгүй байж болно. Иймд:
+
+```python
+@pytest.mark.parametrize("field", ["att",
+    pytest.param("lab", marks=pytest.mark.xfail(strict=True, reason=BUG)),
+    "quiz1", "quiz2", "exam"])
+@given(base=valid_total_kwargs, offset=st.integers(min_value=1, max_value=20))
+@example(base=ZEROS, offset=1)          # field='lab' → lab = 40 + 1 = 41
+def test_total_score_field_error_contract_high(field, base, offset): ...
+
+@example(att=1, lab=50, quiz1=10, quiz2=10, exam=30)    # нийлбэр 101
+@pytest.mark.xfail(strict=True, reason="... нийлбэр 100-аас хэтэрнэ")
+def test_total_score_never_exceeds_100(...): ...
+```
+
+`@example` нь санамсаргүй үүсгэлтээс өмнө үргэлж ажилладаг тул алдаа clone бүр дээр давтагдана.
+`strict=True` нь `calc.py` засагдвал (XPASS) тестийг улаан болгож, xfail тэмдгийг арилгахыг сануулна.
+`calc.py`-г засаагүй.
+
+**Ажиглалт (xfail-ийн гаж нөлөө):** эхлээд B1-ийн нэг тестэд `lab`-ийг бүхэлд нь xfail болгоход
+`@example` дээр шууд унаж, `lab`-ийн **доод** талын гэрээ (`lab < 0`) огт шалгагдахгүй болж,
+`calc.py:63` (`raise ValueError("Лаб 0-40 хооронд")`) хамрагдаагүй ("Missing 63").
+Иймд доод (9a, бүгд ногоон) ба дээд (9b, зөвхөн `lab` xfail) талыг салгасны дараа:
+
+```bash
+pytest tests_hypothesis --cov=calc --cov-branch --cov-report=term-missing \
+       --cov-report=json:results/cov-hypothesis.json 2>&1 | tee results/pytest-hypothesis.txt
+python covpct.py results/cov-hypothesis.json
+```
+
+Үр дүн: `20 passed, 2 xfailed` ([`results/pytest-hypothesis.txt`](results/pytest-hypothesis.txt))
+
+```
+results/cov-hypothesis.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
+```

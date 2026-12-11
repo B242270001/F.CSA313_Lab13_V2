@@ -10,7 +10,7 @@ Oracle = calc.py-гийн толгойн docstring дахь СПЕЦИФИКАЦ
   [ЗАГВАР/ORACLE]    спецификацаас бичсэн энгийн лавлах загвартай тэнцүү
 """
 import pytest
-from hypothesis import given, settings, strategies as st, target
+from hypothesis import example, given, settings, strategies as st, target
 
 import calc
 
@@ -107,16 +107,34 @@ def test_scholarship_invalid_gpa_raises(g, c):
 
 # ----------------------------------------------------------------- total_score
 
-# 9 [АЛДААНЫ ГЭРЭЭ] ТАЛБАР БҮРД: нэг талбарыг специйн мужаас гадуур (доод БА дээд талд,
-#   заагаас 1..20-оор), бусад нь мужид → ValueError.
+# 9 [АЛДААНЫ ГЭРЭЭ] ТАЛБАР БҮРД: нэг талбарыг специйн мужаас гадуур (заагаас 1..20-оор),
+#   бусад нь мужид → ValueError. Доод (9a) ба дээд (9b) талыг тусад нь шалгана.
+#   B2: Hypothesis-ийн хумисан сөрөг жишээг @example-ээр ТОГТООВ (.hypothesis/ нь gitignore-д тул
+#   clone дээр санамсаргүй үүсгэлт дахин олохгүй байж болно). Зөвхөн lab-ийн ДЭЭД тал xfail —
+#   анх нэг тестэд байхад lab-ийн доод тал ч хамт xfail болж calc.py:63 хамрагдахгүй болсон тул салгав.
+BUG = "НУУЦ АЛДАА: calc.py `lab > 50` гэж шалгана, спец 0-40 (results/hypothesis-bug.txt)"
+ZEROS = {"att": 0, "lab": 0, "quiz1": 0, "quiz2": 0, "exam": 0}
+
+
 @pytest.mark.parametrize("field", list(SPEC))
-@given(base=valid_total_kwargs,
-       side=st.sampled_from(["low", "high"]),
-       offset=st.integers(min_value=1, max_value=20))
-def test_total_score_field_error_contract(field, base, side, offset):
-    lo, hi = SPEC[field]
+@given(base=valid_total_kwargs, offset=st.integers(min_value=1, max_value=20))
+def test_total_score_field_error_contract_low(field, base, offset):
     kwargs = dict(base)
-    kwargs[field] = lo - offset if side == "low" else hi + offset
+    kwargs[field] = SPEC[field][0] - offset
+    with pytest.raises(ValueError):
+        calc.total_score(**kwargs)
+
+
+@pytest.mark.parametrize("field", [
+    "att",
+    pytest.param("lab", marks=pytest.mark.xfail(strict=True, reason=BUG)),
+    "quiz1", "quiz2", "exam",
+])
+@given(base=valid_total_kwargs, offset=st.integers(min_value=1, max_value=20))
+@example(base=ZEROS, offset=1)  # B2: хумисан сөрөг жишээ (field='lab', side='high', offset=1 → lab=41)
+def test_total_score_field_error_contract_high(field, base, offset):
+    kwargs = dict(base)
+    kwargs[field] = SPEC[field][1] + offset
     with pytest.raises(ValueError):
         calc.total_score(**kwargs)
 
@@ -132,6 +150,8 @@ def test_total_score_valid_is_sum(kw):
 @given(att=st.integers(-5, 25), lab=st.integers(-5, 55), quiz1=st.integers(-5, 25),
        quiz2=st.integers(-5, 25), exam=st.integers(-5, 45))
 @settings(max_examples=500)
+@example(att=1, lab=50, quiz1=10, quiz2=10, exam=30)  # B2: хумисан сөрөг жишээ (нийлбэр 101)
+@pytest.mark.xfail(strict=True, reason="НУУЦ АЛДАА: lab 41-50 хүлээн авч нийлбэр 100-аас хэтэрнэ")
 def test_total_score_never_exceeds_100(att, lab, quiz1, quiz2, exam):
     try:
         total = calc.total_score(att, lab, quiz1, quiz2, exam)
