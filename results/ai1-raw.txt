@@ -1,0 +1,66 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0
+rootdir: C:\Users\Lenovo\Documents (Local)\Software Engineering\Subjects\F.CSA313 Программ хангамжийн чанарын баталгаа ба туршилт\Laboratory\lab13\lab13-autogen
+configfile: pyproject.toml
+plugins: hypothesis-6.170.36, platformdirs-4.14.10, cov-7.1.0
+collected 49 items
+
+prompts\ai1-original-test_calc.py ...............F......F............... [ 77%]
+....F......                                                              [100%]
+
+================================== FAILURES ===================================
+______________________ test_letter_grade_rejects_string _______________________
+
+    def test_letter_grade_rejects_string():
+        with pytest.raises(ValueError):
+>           calc.letter_grade("95")
+
+prompts\ai1-original-test_calc.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+score = '95'
+
+    def letter_grade(score):
+>       if score < 0 or score > 100:
+           ^^^^^^^^^
+E       TypeError: '<' not supported between instances of 'str' and 'int'
+
+calc.py:23: TypeError
+_______________________ test_gpa_rounds_to_two_decimals _______________________
+
+    def test_gpa_rounds_to_two_decimals():
+>       assert calc.gpa([95, 85, 85]) == 3.33
+E       assert 3.3333333333333335 == 3.33
+E        +  where 3.3333333333333335 = <function gpa at 0x0000025CC076A700>([95, 85, 85])
+E        +    where <function gpa at 0x0000025CC076A700> = calc.gpa
+
+prompts\ai1-original-test_calc.py:59: AssertionError
+___________ test_total_score_out_of_range[args3-\u041b\u0430\u0431] ___________
+
+args = (0, 41, 0, 0, 0), msg = 'Лаб'
+
+    @pytest.mark.parametrize(
+        "args, msg",
+        [
+            ((-1, 0, 0, 0, 0), "Ирц"),
+            ((11, 0, 0, 0, 0), "Ирц"),
+            ((0, -1, 0, 0, 0), "Лаб"),
+            ((0, 41, 0, 0, 0), "Лаб"),
+            ((0, 0, -1, 0, 0), "Сорил"),
+            ((0, 0, 11, 0, 0), "Сорил"),
+            ((0, 0, 0, 11, 0), "Сорил"),
+            ((0, 0, 0, 0, -1), "Шалгалт"),
+            ((0, 0, 0, 0, 31), "Шалгалт"),
+        ],
+    )
+    def test_total_score_out_of_range(args, msg):
+>       with pytest.raises(ValueError, match=msg):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+prompts\ai1-original-test_calc.py:116: Failed
+=========================== short test summary info ===========================
+FAILED prompts/ai1-original-test_calc.py::test_letter_grade_rejects_string - ...
+FAILED prompts/ai1-original-test_calc.py::test_gpa_rounds_to_two_decimals - a...
+FAILED prompts/ai1-original-test_calc.py::test_total_score_out_of_range[args3-\u041b\u0430\u0431]
+======================== 3 failed, 46 passed in 1.52s =========================

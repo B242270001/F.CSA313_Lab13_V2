@@ -1,0 +1,20 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0
+rootdir: C:\Users\Lenovo\Documents (Local)\Software Engineering\Subjects\F.CSA313 Программ хангамжийн чанарын баталгаа ба туршилт\Laboratory\lab13\lab13-autogen
+configfile: pyproject.toml
+plugins: hypothesis-6.170.36, platformdirs-4.14.10, cov-7.1.0
+collected 48 items
+
+tests_ai1\test_calc_ai1.py .........................................x... [ 93%]
+...                                                                      [100%]
+
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+Coverage JSON written to file results/cov-ai1-before.json
+======================== 47 passed, 1 xfailed in 0.73s ========================

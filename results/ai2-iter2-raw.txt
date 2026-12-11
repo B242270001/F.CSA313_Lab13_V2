@@ -1,0 +1,100 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0
+rootdir: C:\Users\Lenovo\Documents (Local)\Software Engineering\Subjects\F.CSA313 Программ хангамжийн чанарын баталгаа ба туршилт\Laboratory\lab13\lab13-autogen
+configfile: pyproject.toml
+plugins: hypothesis-6.170.36, platformdirs-4.14.10, cov-7.1.0
+collected 31 items
+
+prompts\ai2-original-iter2.py .FFFF..........................            [100%]
+
+================================== FAILURES ===================================
+_____ test_total_score_never_exceeds_100_with_maximum_other_scores[40.01] _____
+
+lab = 40.01
+
+    @pytest.mark.parametrize(
+        "lab",
+        [40, 40.01, 41, 45, 50],
+    )
+    def test_total_score_never_exceeds_100_with_maximum_other_scores(lab):
+        result = calc.total_score(
+            att=10,
+            lab=lab,
+            quiz1=10,
+            quiz2=10,
+            exam=30,
+        )
+    
+>       assert 0 <= result <= 100
+E       assert 100.00999999999999 <= 100
+
+prompts\ai2-original-iter2.py:23: AssertionError
+______ test_total_score_never_exceeds_100_with_maximum_other_scores[41] _______
+
+lab = 41
+
+    @pytest.mark.parametrize(
+        "lab",
+        [40, 40.01, 41, 45, 50],
+    )
+    def test_total_score_never_exceeds_100_with_maximum_other_scores(lab):
+        result = calc.total_score(
+            att=10,
+            lab=lab,
+            quiz1=10,
+            quiz2=10,
+            exam=30,
+        )
+    
+>       assert 0 <= result <= 100
+E       assert 101 <= 100
+
+prompts\ai2-original-iter2.py:23: AssertionError
+______ test_total_score_never_exceeds_100_with_maximum_other_scores[45] _______
+
+lab = 45
+
+    @pytest.mark.parametrize(
+        "lab",
+        [40, 40.01, 41, 45, 50],
+    )
+    def test_total_score_never_exceeds_100_with_maximum_other_scores(lab):
+        result = calc.total_score(
+            att=10,
+            lab=lab,
+            quiz1=10,
+            quiz2=10,
+            exam=30,
+        )
+    
+>       assert 0 <= result <= 100
+E       assert 105 <= 100
+
+prompts\ai2-original-iter2.py:23: AssertionError
+______ test_total_score_never_exceeds_100_with_maximum_other_scores[50] _______
+
+lab = 50
+
+    @pytest.mark.parametrize(
+        "lab",
+        [40, 40.01, 41, 45, 50],
+    )
+    def test_total_score_never_exceeds_100_with_maximum_other_scores(lab):
+        result = calc.total_score(
+            att=10,
+            lab=lab,
+            quiz1=10,
+            quiz2=10,
+            exam=30,
+        )
+    
+>       assert 0 <= result <= 100
+E       assert 110 <= 100
+
+prompts\ai2-original-iter2.py:23: AssertionError
+=========================== short test summary info ===========================
+FAILED prompts/ai2-original-iter2.py::test_total_score_never_exceeds_100_with_maximum_other_scores[40.01]
+FAILED prompts/ai2-original-iter2.py::test_total_score_never_exceeds_100_with_maximum_other_scores[41]
+FAILED prompts/ai2-original-iter2.py::test_total_score_never_exceeds_100_with_maximum_other_scores[45]
+FAILED prompts/ai2-original-iter2.py::test_total_score_never_exceeds_100_with_maximum_other_scores[50]
+======================== 4 failed, 27 passed in 0.69s =========================

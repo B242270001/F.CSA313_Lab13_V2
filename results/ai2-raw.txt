@@ -1,0 +1,86 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0
+rootdir: C:\Users\Lenovo\Documents (Local)\Software Engineering\Subjects\F.CSA313 Программ хангамжийн чанарын баталгаа ба туршилт\Laboratory\lab13\lab13-autogen
+configfile: pyproject.toml
+plugins: hypothesis-6.170.36, platformdirs-4.14.10, cov-7.1.0
+collected 106 items
+
+prompts\ai2-original-test_calc.py ...................................... [ 35%]
+.................................F.................FFF..............     [100%]
+
+================================== FAILURES ===================================
+________________ test_total_score_invalid_inputs[5-41-5-5-15] _________________
+
+att = 5, lab = 41, quiz1 = 5, quiz2 = 5, exam = 15
+
+    @pytest.mark.parametrize(
+        "att, lab, quiz1, quiz2, exam",
+        [
+            (-1, 20, 5, 5, 15),
+            (11, 20, 5, 5, 15),
+            (5, -1, 5, 5, 15),
+            (5, 41, 5, 5, 15),
+            (5, 20, -1, 5, 15),
+            (5, 20, 11, 5, 15),
+            (5, 20, 5, -1, 15),
+            (5, 20, 5, 11, 15),
+            (5, 20, 5, 5, -1),
+            (5, 20, 5, 5, 31),
+        ],
+    )
+    def test_total_score_invalid_inputs(
+        att, lab, quiz1, quiz2, exam
+    ):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+prompts\ai2-original-test_calc.py:197: Failed
+_____________________ test_total_score_invalid_lab[40.01] _____________________
+
+lab = 40.01
+
+    @pytest.mark.parametrize(
+        "lab",
+        [-0.01, 40.01, 41, 50],
+    )
+    def test_total_score_invalid_lab(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+prompts\ai2-original-test_calc.py:239: Failed
+______________________ test_total_score_invalid_lab[41] _______________________
+
+lab = 41
+
+    @pytest.mark.parametrize(
+        "lab",
+        [-0.01, 40.01, 41, 50],
+    )
+    def test_total_score_invalid_lab(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+prompts\ai2-original-test_calc.py:239: Failed
+______________________ test_total_score_invalid_lab[50] _______________________
+
+lab = 50
+
+    @pytest.mark.parametrize(
+        "lab",
+        [-0.01, 40.01, 41, 50],
+    )
+    def test_total_score_invalid_lab(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+prompts\ai2-original-test_calc.py:239: Failed
+=========================== short test summary info ===========================
+FAILED prompts/ai2-original-test_calc.py::test_total_score_invalid_inputs[5-41-5-5-15]
+FAILED prompts/ai2-original-test_calc.py::test_total_score_invalid_lab[40.01]
+FAILED prompts/ai2-original-test_calc.py::test_total_score_invalid_lab[41] - ...
+FAILED prompts/ai2-original-test_calc.py::test_total_score_invalid_lab[50] - ...
+======================== 4 failed, 102 passed in 0.73s ========================

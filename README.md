@@ -193,3 +193,72 @@ python covpct.py results/cov-hypothesis.json
 ```
 results/cov-hypothesis.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
 ```
+
+---
+
+## Хэсэг C: LLM — хоёр AI-гийн уралдаан
+
+| | AI 1 | AI 2 |
+|---|---|---|
+| Туслах / загвар | Claude Code — Claude Opus 5.5 | ChatGPT — GPT-6 |
+| Огноо | 2026-12-09 | 2026-12-09 |
+| Тест | [`tests_ai1/`](tests_ai1) | [`tests_ai2/`](tests_ai2) |
+| Prompt бүртгэл | [`prompts/ai1.md`](prompts/ai1.md) | [`prompts/ai2.md`](prompts/ai2.md) |
+
+AI бүрийн засваргүй эх хувилбарыг `prompts/`-д хадгалж, ажиллуулсан гаралтыг `results/ai*-raw.txt`-д
+бичсэн (эдгээр файл `test_*.py` нэргүй тул `pytest` автоматаар цуглуулахгүй):
+
+```bash
+pytest prompts/ai1-original-test_calc.py 2>&1 | tee results/ai1-raw.txt       # 3 failed, 46 passed
+pytest prompts/ai2-original-test_calc.py 2>&1 | tee results/ai2-raw.txt       # 4 failed, 102 passed
+pytest prompts/ai2-original-iter2.py     2>&1 | tee results/ai2-iter2-raw.txt # 4 failed, 27 passed
+```
+
+### Засварын бүртгэл — улаан тест бүрийг спецификацитай тулгасан
+
+| AI | Тест | Алдааны мөр | Аль нь буруу | Юу хийсэн |
+|---|---|---|---|---|
+| AI 1 | `test_letter_grade_rejects_string` | `TypeError: '<' not supported between instances of 'str' and 'int'` | **AI** — `"95"`-д `ValueError` хүлээсэн; специд str оролтын заалт байхгүй (hallucination) | **ХАССАН** |
+| AI 1 | `test_gpa_rounds_to_two_decimals` | `assert 3.3333333333333335 == 3.33` | **AI** — "2 оронтой тоймлоно" гэж зохиосон; спец голч гэж л заасан (hallucination) | **ЗАССАН** → `test_gpa_not_rounded`, `pytest.approx(10/3)` |
+| AI 1 | `test_total_score_out_of_range[(0,41,0,0,0)-Лаб]` | `Failed: DID NOT RAISE <class 'ValueError'>` | **КОД** — спец лаб 0-40, код `lab > 50` | үлдээж `xfail(strict=True)` |
+| AI 2 | `test_total_score_invalid_inputs[5-41-5-5-15]` | `Failed: DID NOT RAISE <class 'ValueError'>` | **КОД** | `xfail(strict=True)` |
+| AI 2 | `test_total_score_invalid_lab[40.01]`, `[41]`, `[50]` | `Failed: DID NOT RAISE <class 'ValueError'>` | **КОД** | `xfail(strict=True)` |
+| AI 2 (д.2) | `test_total_score_never_exceeds_100_with_maximum_other_scores[40.01/41/45/50]` | `assert 100.00999999999999 <= 100`, `101`, `105`, `110 <= 100` | **КОД** (нийлбэр 100-аас хэтэрнэ). Нэмээд AI-гийн oracle дутуу: засагдсан кодод эдгээр оролт `ValueError` өгөх тул тест ERROR болох байсан | `try/except ValueError` нэмж ЗАССАН, 40.01-50-д `xfail(strict=True)` |
+
+Үүнээс гадна тестийн гадна талын hallucination: GPT-6-ийн 1а хариу код нь тасарсан мөртлөө
+байхгүй тестүүдийн үр дүнг "gpa() PASS, total_score() FAIL" гэж тайлагнасан ([`prompts/ai2.md`](prompts/ai2.md)).
+
+**Нуугдсан алдааг барьсан тестийг нэг ч устгаагүй** — бүгд `xfail(strict=True)`-ээр тэмдэглэгдсэн.
+
+### Хэмжүүрээр давталт — өмнө / дараа
+
+```bash
+pytest tests_ai1/test_calc_ai1.py --cov=calc --cov-branch --cov-report=term-missing \
+       --cov-report=json:results/cov-ai1-before.json 2>&1 | tee results/pytest-ai1-before.txt
+pytest tests_ai1 --cov=calc --cov-branch --cov-report=term-missing \
+       --cov-report=json:results/cov-ai1-after.json 2>&1 | tee results/pytest-ai1-after.txt
+# ai2 мөн адил (tests_ai2/test_calc_ai2.py → before, tests_ai2 → after)
+python covpct.py results/cov-ai1-before.json   # гэх мэт
+```
+
+| Багц | Үе | Үр дүн | Line | Branch |
+|---|---|---|---|---|
+| AI 1 | өмнө (д.1, засварын дараа) | 47 passed, 1 xfailed | 39/39 = 100.0% | 30/30 = 100.0% |
+| AI 1 | дараа (д.1 + д.2) | 61 passed, 5 xfailed | 39/39 = 100.0% | 30/30 = 100.0% |
+| AI 2 | өмнө (д.1, засварын дараа) | 102 passed, 4 xfailed | 39/39 = 100.0% | 30/30 = 100.0% |
+| AI 2 | дараа (д.1 + д.2) | 129 passed, 8 xfailed | 39/39 = 100.0% | 30/30 = 100.0% |
+
+(эх: `results/pytest-ai{1,2}-{before,after}.txt`, `results/covpct-ai{1,2}-{before,after}.txt`)
+
+Давталтын өмнө ч `term-missing`-ийн **Missing багана хоосон** байсан тул "дутуу мөр"-ийг AI-д хэлэх
+боломжгүй байв. Иймд 2-р prompt-д хамралтад харагддаггүй дутагдлыг (дээд заагийн хүчинтэй тал,
+"үргэлж 0-100" инвариантын хослол, truthy `has_violation`, метаморф шинж) хэлсэн. Хамралт өөрчлөгдөөгүй
+ч алдааг барьсан тест AI 1-д 1 → 5, AI 2-т 4 → 8 болж, инвариант зөрчлийг (нийлбэр 110 хүртэл) шууд баталсан.
+
+### Асуулт: аль нэг AI нуугдсан алдааг олсон уу?
+
+**Хоёулаа олсон.** Спецификаци docstring-д байсан тул AI нь "лаб 0-40" гэсэн заалтаас `lab=41`
+зааг утгыг гаргаж, `ValueError` хүлээсэн тест бичсэн — тэр тест одоогийн кодон дээр унасан.
+GPT-6 бүр тест бичихээс өмнө кодыг спецтэй харьцуулж уншаад алдааг нэрлэсэн. Спецификацигүйгээр
+AI нь Pynguin шиг кодын одоогийн зан төлөвийг (`lab > 50`) "зөв" гэж үзэж хуулах байсан:
+oracle байхгүй бол "буруу"-г таних эх сурвалж байхгүй.
